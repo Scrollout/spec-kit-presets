@@ -1,0 +1,104 @@
+name: Release Preset
+
+on:
+  push:
+    tags:
+      - "*-v[0-9]+.[0-9]+.[0-9]+"
+
+permissions: {}
+
+concurrency:
+  # One run per tag; never cancel a release in progress.
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build the preset zip and create the GitHub release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release and upload its asset
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Parse tag
+        id: parse
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Extract preset id (everything before the last -vX.Y.Z)
+          PRESET_ID="${TAG%-v*}"
+          VERSION="${TAG##*-v}"
+
+          # Validate version format
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Error: Invalid version format '$VERSION'" >&2
+            exit 1
+          fi
+
+          # Validate preset directory exists
+          if [[ ! -d "$PRESET_ID" ]]; then
+            echo "Error: Preset directory '$PRESET_ID' not found" >&2
+            exit 1
+          fi
+
+          # Validate preset.yml exists
+          if [[ ! -f "$PRESET_ID/preset.yml" ]]; then
+            echo "Error: $PRESET_ID/preset.yml not found" >&2
+            exit 1
+          fi
+
+          # The tag version must match preset.version in preset.yml
+          MANIFEST_VERSION="$(sed -n -E 's/^  version: "?([^"]*)"?$/\1/p' "$PRESET_ID/preset.yml")"
+          if [[ "$MANIFEST_VERSION" != "$VERSION" ]]; then
+            echo "Error: tag version $VERSION != $PRESET_ID/preset.yml version '$MANIFEST_VERSION'" >&2
+            exit 1
+          fi
+
+          {
+            echo "tag=$TAG"
+            echo "preset_id=$PRESET_ID"
+            echo "version=$VERSION"
+          } >> "$GITHUB_OUTPUT"
+          echo "Releasing $PRESET_ID v$VERSION"
+
+      - name: Create preset zip
+        env:
+          PRESET_ID: ${{ steps.parse.outputs.preset_id }}
+        run: |
+          cd "$PRESET_ID"
+          zip -r "../$PRESET_ID.zip" . -x '.*' '__pycache__/*' 'tests/*'
+
+      - name: Generate release notes
+        env:
+          PRESET_ID: ${{ steps.parse.outputs.preset_id }}
+          VERSION: ${{ steps.parse.outputs.version }}
+        run: |
+          CHANGELOG="$PRESET_ID/CHANGELOG.md"
+          if [[ -f "$CHANGELOG" ]]; then
+            # Extract the section for this version from CHANGELOG.md
+            awk -v ver="$VERSION" '
+              /^## \[/ {
+                if (found) exit
+                if (index($0, ver)) found=1
+              }
+              found { print }
+            ' "$CHANGELOG" > release-notes.md
+          else
+            echo "Release $PRESET_ID v$VERSION" > release-notes.md
+          fi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRESET_ID: ${{ steps.parse.outputs.preset_id }}
+          TAG: ${{ steps.parse.outputs.tag }}
+          VERSION: ${{ steps.parse.outputs.version }}
+        run: |
+          gh release create "$TAG" \
+            "$PRESET_ID.zip" \
+            --title "$PRESET_ID v$VERSION" \
+            --notes-file release-notes.md
