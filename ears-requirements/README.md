@@ -10,15 +10,15 @@ feature, Complex.
 | --------------- | -------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `spec-template` | template | `replace-section`, selector `functional-requirements` | Replaces the body of `### Functional Requirements`; the rest of the stock template stays as is |
 
-The body (`templates/functional-requirements.md`) holds the EARS comment, one example per pattern
-(FR-001 to FR-006), and the stock `[NEEDS CLARIFICATION]` examples with `SHALL` (FR-007, FR-008).
+The body (`templates/functional-requirements.md`) holds the EARS comment, the examples per pattern
+(FR-001 to FR-007), and the stock `[NEEDS CLARIFICATION]` examples with `SHALL` (FR-008, FR-009).
 
 ## Install
 
 From a release:
 
 ```bash
-specify preset add --from https://github.com/Scrollout/spec-kit-presets/releases/download/ears-requirements-v1.0.2/ears-requirements.zip
+specify preset add --from https://github.com/Scrollout/spec-kit-presets/releases/download/ears-requirements-v1.0.3/ears-requirements.zip
 ```
 
 ## Development

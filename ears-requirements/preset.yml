@@ -3,7 +3,7 @@ schema_version: "1.0"
 preset:
   id: "ears-requirements"
   name: "EARS Requirements"
-  version: "1.0.2"
+  version: "1.0.3"
   description: "Writes the spec template's functional requirements in the EARS patterns (System SHALL)"
   author: "Scrollout"
   repository: "https://github.com/Scrollout/spec-kit-presets"

@@ -7,9 +7,10 @@
 - **FR-004** (Unwanted behavior): **If** [fault, failure, or error, e.g. invalid input, a failed read or write, a conflicting request], **then** System SHALL [response], e.g. "**If** the file exceeds the size limit, **then** System SHALL reject the upload and show the limit"
 - **FR-005** (Optional feature): **Where** [feature is included], System SHALL [response], e.g. "**Where** the product includes virus scanning, System SHALL scan each upload"
 - **FR-006** (Complex): **While** [state that holds, not an event], **when** [trigger], System SHALL [response], e.g. "**While** the library is empty, **when** the user opens the library, System SHALL show an empty-library message"
+- **FR-007** (Complex): **While** [state that holds, not an event], **if** [undesired situation], **then** System SHALL [response], e.g. "**While** a document is open for editing, **if** the session expires, **then** System SHALL keep the unsaved changes"
 
 *Example of marking unclear requirements:*
 
-- **FR-007**: System SHALL authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-008**: System SHALL retain user data for [NEEDS CLARIFICATION: retention period not specified]
+- **FR-008**: System SHALL authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
+- **FR-009**: System SHALL retain user data for [NEEDS CLARIFICATION: retention period not specified]
 
